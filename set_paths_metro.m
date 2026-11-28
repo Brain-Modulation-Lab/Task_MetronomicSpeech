@@ -1,6 +1,7 @@
 function [paths, compname] = set_paths_metro(op,paths)
 
 op.task = 'metro';
+op.task_dir_name = 'Task_MetronomicSpeech'; 
 
 % if a paths variable wasn't provided, create a new one
 if ~exist('paths','var')
@@ -8,60 +9,63 @@ if ~exist('paths','var')
 end
 
 compname = getenv('COMPUTERNAME'); % might not work on non-windows machines
-extra_paths = {};
-switch compname
-    case 'BML-ALIENWARE2' % intraop/preop rig laptop
-        paths.task       = 'D:\Task\Task_MetronomicSpeech';
-        paths.data = 'D:\DBS'; 
-        paths.sourcedata = 'D:\DBS\sourcedata';
-        
-    case {'677-GUE-WL-0010','677-GUE-WL-0012','AMSMEIER'}  % AM Thinkpad X1 laptops, strix laptop
-        paths.code = 'C:\docs\code';         
-        paths.task       = [paths.code, filesep, 'Task_MetronomicSpeech']; 
+%% determine which computer and set appropriate paths
+if any([strcmp(compname,'BML-ALIENWARE2'), strcmp(compname,'677-GUE-WD-0013')])
+   analysis_paths = {};
 
-        % paths.data = 'Y:\DBS'; % mapped drive
-        paths.data = 'C:\metro'; % local drive for development
-          % paths.data =   'D:\metro_backup_only'; % portable drive for development
+   switch compname 
+       case 'BML-ALIENWARE2'
+             % intraop/prep rig - task computer, no analysis to be done - add only minimal paths
+            add_analysis_paths = 0; 
+            paths.task       = fullfile('D:','Task',op.task_dir_name); 
+            paths.data = 'D:\DBS'; 
+            paths.sourcedata = 'D:\DBS\sourcedata';
+            analayis_paths = {};
+        case '677-GUE-WD-0013' % Guenther lab soundbooth computer
+            paths.data = 'C:\Task_MetronomicSpeech_sourcedata';
+            paths.task = fullfile('C:',op.task_dir_name); 
+   end
+else % analysis computers - need to add more paths
+    switch compname
+        case {'677-GUE-WL-0010','677-GUE-WL-0012','AMSMEIER'}  % AM Thinkpad X1 laptops, strix laptop
+            paths.code = 'C:\docs\code'; 
+            paths.data = 'Y:\DBS'; % mapped drive
+            paths.task       = [paths.code, filesep, 'Task_DelayedAuditoryFeedback']; 
+            paths.bml = [paths.code, filesep, 'bml']; % RM Richardson lab toolbox
 
-        % external toolboxes
-        paths.spm = [paths.code, filesep, 'spm12']; %%%% 
-        paths.fieldtrip_toolbox = [paths.code, filesep, 'fieldtrip']; % only used in analysis, not running experiment
-        paths.bml = [paths.code, filesep, 'bml']; % RM Richardson lab toolbox
-        paths.praat = 'C:\Program Files\Praat.exe'; 
+        case    'NSSBML01' % Turbo - used via remote desktop protocol
+            paths.code = 'Y:\Documents\Code'; 
+            paths.task = [paths.code, filesep, 'Task_DelayedAuditoryFeedback']; 
+            paths.data = 'Y:\DBS'; % mapped drive
+            paths.bml = 'C:\Program Files\Brain-Modulation-Lab\bml'; 
 
-        % add these paths only if we are not on the intraop rig computer
-         extra_paths =  {paths.task;...
-            % paths.spm;... %%%% 
-            paths.fieldtrip_toolbox;... % needed for preproc step A04
-            paths.bml
+        otherwise 
+            error('unknown computer')
+    end
+
+    %% common paths for analysis
+    paths.analysis_code = [paths.task, filesep, 'analysis']; % code for metro task analysis
+
+    % data paths
+    paths.der = [paths.data filesep 'derivatives'];
+    paths.src = [paths.data filesep 'sourcedata'];
+    paths.results = [paths.data, filesep, 'groupanalyses', filesep, 'task-',op.task];
+
+    % external toolboxes
+    paths.ieeg_ft_funcs_am = [paths.code filesep 'ieeg_ft_funcs_am']; % ieeg processing code shared across AM projects
+    paths.fieldtrip_code = [paths.ieeg_ft_funcs_am, filesep, 'preprocessing', filesep, 'fieldtrip-master-rd'];  % modified version for optimized filter functions for preprocessing     
+    paths.spm = [paths.code, filesep, 'spm12']; %%%% 
+
+    % add these paths only if we are not on the intraop rig computer
+    analysis_paths =  {paths.task;...
+        paths.analysis_code;...
+        [paths.task, filesep, 'util'];...
+        % paths.spm;... %%%% 
+        paths.fieldtrip_code;... % needed for preproc step A04
+        paths.ieeg_ft_funcs_am;...
+        paths.bml
         };
-
-    case {''}  % Kien laptop
-        paths.code = []; 
-        paths.data = ''; % mapped drive
-        paths.task       = [paths.code, filesep, 'Task_MetronomicSpeech']; 
-
-        % external toolboxes
-        % paths.spm = []; %%%% 
-        % paths.fieldtrip_toolbox = [paths.code, filesep, 'fieldtrip']; % only used in analysis, not running experiment
-        paths.bml = []; % RM Richardson lab toolbox
-
-        % add these paths only if we are not on the intraop rig computer
-        extra_paths =  {paths.task;...
-            % paths.spm;... %%%% 
-            % paths.fieldtrip_toolbox;... % needed for preproc step A04
-            paths.bml
-            };
-    case    'NSSBML01' % Turbo - used via remote desktop protocol
-        paths.task = 'Y:\Documents\Code\Task_MetronomicSpeech'; 
-        paths.data = 'Y:\DBS'; % mapped drive
-
-    case '677-GUE-WD-0013' % Guenther lab soundbooth computer
-        paths.data = 'C:\Task_MetronomicSpeech_sourcedata';
-        paths.task = 'C:\Task_MetronomicSpeech'; 
-
-    otherwise 
-        error('unknown computer')
+    %%
 end
 
 paths.sourcedata = [paths.data, filesep, 'sourcedata']; 
@@ -70,7 +74,7 @@ paths.code_exp_scripts = [paths.task, filesep, 'scripts'];
 paths.code_analysis = [paths.task, filesep, 'analysis'];
 
 % paths to add regardless of computer
-paths_to_add = [extra_paths;...
+paths_to_add = [analysis_paths;...
     paths.task;...
     paths.stim;...
     paths.code_exp_scripts;...
@@ -79,6 +83,7 @@ paths_to_add = [extra_paths;...
     ];
 
  addpath(paths_to_add{:});
+ if exist('ieeg_am_defaults.m','file'); ieeg_am_defaults(); end
 
  if exist('bml_defaults.m','file')
      bml_defaults() % set bml path
