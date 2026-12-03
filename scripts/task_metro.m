@@ -256,6 +256,18 @@ if cfg.assess_syllable_rate
     end
 end
 
+%% ---- Save cfg struct as BIDS JSON -----------------------------------
+cfgToSave = rmfield(cfg, intersect(fieldnames(cfg), {'TRIAL_TABLE'}));
+cfgJsonPath = fullfile(cfg.PATH_SRC_TASK, [cfg.BASE_NAME 'cfg.json']);
+
+fid = fopen(cfgJsonPath, 'w', 'n', 'UTF-8');
+if fid ~= -1
+    fwrite(fid, jsonencode(cfgToSave, 'PrettyPrint', true), 'char');
+    fclose(fid);
+else
+    warning('Could not open %s for writing.', cfgJsonPath);
+end
+
 %% ---- Instructions screen --------------------------------------------
 set(hText,'String',{ ...
     'Listen to the metronome,', ...
