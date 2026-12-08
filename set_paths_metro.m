@@ -30,12 +30,12 @@ else % analysis computers - need to add more paths
         case {'677-GUE-WL-0010','677-GUE-WL-0012','AMSMEIER'}  % AM Thinkpad X1 laptops, strix laptop
             paths.code = 'C:\docs\code'; 
             paths.data = 'Y:\DBS'; % mapped drive
-            paths.task       = [paths.code, filesep, 'Task_DelayedAuditoryFeedback']; 
+            paths.task       = [paths.code, filesep, 'Task_MetronomicSpeech']; 
             paths.bml = [paths.code, filesep, 'bml']; % RM Richardson lab toolbox
 
         case    'NSSBML01' % Turbo - used via remote desktop protocol
             paths.code = 'Y:\Documents\Code'; 
-            paths.task = [paths.code, filesep, 'Task_DelayedAuditoryFeedback']; 
+            paths.task = [paths.code, filesep, 'Task_MetronomicSpeech']; 
             paths.data = 'Y:\DBS'; % mapped drive
             paths.bml = 'C:\Program Files\Brain-Modulation-Lab\bml'; 
 
@@ -59,7 +59,7 @@ else % analysis computers - need to add more paths
     % add these paths only if we are not on the intraop rig computer
     analysis_paths =  {paths.task;...
         paths.analysis_code;...
-        [paths.task, filesep, 'util'];...
+%         [paths.task, filesep, 'util'];...
         % paths.spm;... %%%% 
         paths.fieldtrip_code;... % needed for preproc step A04
         paths.ieeg_ft_funcs_am;...
@@ -109,7 +109,8 @@ if exist('op','var')
             paths.src_task = [paths.src_ses, filesep, 'task'];
             paths.src_audio = [paths.src_ses, filesep, 'audio'];
             paths.der_annot_trials = [paths.annot, filesep, 'sub-',op.sub, '_ses-',op.ses, '_task-',op.task, '_annot-trials.tsv']; 
-            paths.trials_beh = [paths.annot, filesep, 'sub-',op.sub, '_ses-',op.ses, '_task-',op.task, '_trials-beh.mat']; % behavioral annotations; .mat and not tsv because of complex data types
+            paths.trials_beh = [paths.annot, filesep, 'sub-',op.sub, '_ses-',op.ses, '_task-',op.task, '_trials-beh.tsv']; % behavioral annotations; .mat and not tsv because of complex data types
+            paths.speech_events = [paths.annot, filesep, 'sub-',op.sub, '_ses-',op.ses, '_task-',op.task, '_speech-events.tsv']; % each row of this is an event, not a trial; contains all manual annotations
             paths.landmarks_file = [paths.annot filesep 'sub-' op.sub, '_ses-', op.ses,  '_sync-landmarks.tsv']; 
             paths.sync_ses = [paths.annot, filesep, 'sub-',op.sub, '_ses-',op.ses, '_sync.tsv']; 
             paths.artifact_manual = [paths.annot, filesep, 'sub-',op.sub, '_ses-',op.ses, '_task-',op.task, '_artifact-manual.tsv'];  

@@ -1,10 +1,10 @@
 % get response types from each dbs-seq subject then compile into a single table
 
 clear
-paths = set_paths_daf(); 
+paths = set_paths_metro(); 
 
 % params
-subject_list_filename = [paths.task, filesep, 'daf-subs-master.xlsx']; 
+subject_list_filename = [paths.task, filesep, 'metro-subs-master.xlsx']; 
 
 freq_bands_to_analyze = {'beta','hg'}; 
 % freq_bands_to_analyze = {'beta'}; 
@@ -17,8 +17,7 @@ op.max_timecourse_base_ratio = 10;
 op.baseline_method = 'subtract_then_divide'; % options: 'divide_then_subtract','subtract'
 
 subnums = [...
-    1057  ;
-    1059
+    1063;
      ];
 
 % subnums = 1057;
@@ -39,7 +38,7 @@ for iband = 1:nbands % run full analysis, compile subjects, save results for all
     for isub = 1:nsubs    
         op.sub = subs.sub{isub}
         
-        [resp, trials, op] = response_types_daf(op);
+        [resp, trials, op] = response_types_metro(op);
         subs.speech{isub} = op.speech; % add speech_events table for this subject to the subject table
         subs.paths{isub} = op.paths; 
         subs.paths{isub}.resp =  [paths.results, filesep, op.sub '_responses_' op.resp_signal, '.mat']; 
