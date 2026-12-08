@@ -1,19 +1,18 @@
 
-%%%% do coherence analysis for subjects in daf and compile pairs into a single table
-% you must run batch_response_types_daf first to generate the subs table (covers all subs) and resp.rspv (specific to each sub)
+%%%% do coherence analysis for subjects and compile pairs into a single table
+% you must run batch_response_types first to generate the subs table (covers all subs) and resp.rspv (specific to each sub)
 %
 % 
 
 clear
 
- % most important is rsvp … maybe also p prod learn prep stim, p prod prep stim, p syl stim prep prod
-op.resp_vars_to_copy = {'rspv','bad_elc','p_min_stim_prep_prod',...
-    'p_stim','p_prep','p_prod', ...
-    'p_stim_delay','p_prep_delay','p_prod_delay', ...
+ % most important is rsvp … m
+op.resp_vars_to_copy = {'rspv','bad_elc','p_min_stim_delay_speech',...
+    'p_stim','p_delay','p_speech', ...
+    'p_stim_metro','p_delay_metro','p_speech_metro', ...
     }; 
 
-% op.sort_cond = 'delay'; op.sort_cond_vals = {0 50 228}; 
-op.sort_cond = 'delay_cond';       op.sort_cond_vals = {'zero','low','high'}; 
+    op.sort_cond = 'metro_speech';       op.sort_cond_vals = {0, 1}; 
 
 
 % % % % % % analyze coherence at these freq bands
@@ -25,15 +24,15 @@ op.freqs = round(logspace(log10(1), log10(150), 50),1);
 %%%%%%%%% analyze coherence between these regions
 % op.regions_to_analyze = {'IFG/IFS','Thal','STN'}; 
 % op.regions_to_analyze = {'MTG','Thal','STN'}; 
-op.regions_to_analyze = {'STG','Thal','STN'}; 
+op.regions_to_analyze = {'STG','MTG','Thal','STN'}; 
 % op.regions_to_analyze = {'STG','MTG','SMC'}; 
 % op.regions_to_analyze = {'OFC','Thal'}; % small number of pairs - for running fast + debugging 
 
 
-event = {'t_prod_on'}; 
+event = {'t_speech_on'}; 
     sync_events = table(event,nan(size(event)),nan(size(event)),'VariableNames',{'event','start','end'},'RowNames',event); clear event
-sync_events{'t_prod_on','start'} = -4; % start about at baseline start
-    sync_events{'t_prod_on','end'} = 7; % end of trial, including time for beta baseline rebound
+sync_events{'t_speech_on','start'} = -4; % start about at baseline start
+    sync_events{'t_speech_on','end'} = 7; % end of trial, including time for beta baseline rebound
 
 
 op.fieldtrip_var_name = 'D_ref'; % variable name of the fieldtrip struct variable `
@@ -45,7 +44,7 @@ op.buffer_window_sec = 1; % 1 sec buffer around windows to avoid edge artifacts 
 
 %% create subs table with necessary paths
 
-paths = set_paths_daf(); 
+paths = set_paths_metro(); 
 subs_processed_file = fullfile(paths.results, 'resp_all_subjects_hg.mat'); 
 op.savefile = fullfile(paths.results, 'coh_all_subjects.mat'); 
 op.sync_events = sync_events; 
@@ -77,7 +76,7 @@ sync_ind = 1;
 yscale_mode = 'equal'; 
 
 
-sync_event = 't_prod_on'; 
+sync_event = 't_speech_on'; 
 coh1 = coh.coh{pair_row}; 
 xtime = coh1.time{sync_ind};
 tcon = coh1.trialconds{sync_event}; 
