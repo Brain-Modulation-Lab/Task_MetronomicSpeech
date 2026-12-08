@@ -3,8 +3,8 @@
   %%% load resp_all_subjects first
   % loaded data must include resp, subs, and op (which includes epoch table that was used for time warping)
 % 
-paths = set_paths_daf(); load([paths.results, filesep, 'resp_all_subjects_beta.mat']) % load data
-% paths = set_paths_daf(); load([paths.results, filesep, 'resp_all_subjects_hg.mat'])
+% paths = set_paths_metro(); load([paths.results, filesep, 'resp_all_subjects_beta.mat']) % load data
+paths = set_paths_metro(); load([paths.results, filesep, 'resp_all_subjects_hg.mat'])
 
 % close all
 
@@ -17,8 +17,7 @@ op.smooth_windowsize = 75;
 
 %% Trial condition for grouping trials
 %     op.sort_cond = ''; % plot all trials averaged as a single timecourse without sorting
-    % op.sort_cond = 'delay';       op.sort_cond_vals = [0, 50, 228]; 
-    op.sort_cond = 'delay_cond';       op.sort_cond_vals = {'zero','low','high'}; 
+    op.sort_cond = 'metro_speech';       op.sort_cond_vals = {0, 1}; 
 
 %% parameter for filtering out which electrodes to plot
 % op.tuning_param = 'p_min_stim_prep_prod';
@@ -35,7 +34,7 @@ op.tuning_param = 'p_stim_delay';
 % If empty: label all epochs
 % If cell array: label only specified epochs
 % op.epochs_to_label = {'base','stim', 'prep','speech'};  % Only show labels for these epochs
-op.epochs_to_label = {'stim', 'prep','speech'};  % Only show labels for these epochs
+op.epochs_to_label = {'stim', 'delay','speech'};  % Only show labels for these epochs
 % op.epochs_to_label = {};  % Alternative: label all epochs
 
 % op.regions_to_plot  = {'SMC','IFG/IFS','Thal'};
